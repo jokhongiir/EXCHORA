@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: exchora
+      POSTGRES_USER: exchora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-password}
+    volumes:
+      - exchora_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exchora -d exchora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: ./apps/backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://exchora:${POSTGRES_PASSWORD:-local-dev-password}@db:5432/exchora
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-this-before-deployment}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  exchora_pg:

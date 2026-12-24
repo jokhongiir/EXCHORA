@@ -1,0 +1,7 @@
+.env
+*.db
+__pycache__/
+*.py[cod]
+apps/backend/.venv/
+apps/mini-app/node_modules/
+apps/mini-app/dist/
